@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUIS DONALDO - Mi Negocio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+body {
+  background: linear-gradient(145deg,#211044,#35165c,#172c59);
+  color: #fff;
+  margin: 0;
+  padding: 14px;
+  padding-bottom: 100px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 23px;
+  margin: 8px 0 20px;
+  color: #ffe66d;
+  text-shadow: 0 3px 10px #0008;
+}
+
+h3 { color: #ffdf75; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  flex: 1;
+  padding: 13px 4px;
+  border: 2px solid #ffffff22;
+  border-radius: 14px;
+  background: #49316f;
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  box-shadow: 0 4px 8px #0004;
+}
+
+.tab.active {
+  background: linear-gradient(135deg,#ff4fa3,#ff8b55);
+  border-color: #ffd5e9;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.card {
+  background: linear-gradient(145deg,#49316f,#30204f);
+  padding: 14px;
+  border-radius: 18px;
+  margin-bottom: 14px;
+  border: 1px solid #ffffff24;
+  box-shadow: 0 5px 15px #0004;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  border: 2px solid #75569d;
+  background: #24163d;
+  color: white;
+  font-size: 14px;
+}
+
+input::placeholder, textarea::placeholder { color: #c5b3df; }
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  box-shadow: 0 4px 8px #0004;
+  transition: .2s;
+  cursor: pointer;
+}
+
+.btn:active { transform: scale(.96); }
+
+.b-blue {
+  background: linear-gradient(135deg,#2196f3,#536dfe);
+}
+
+.b-green {
+  background: linear-gradient(135deg,#00c853,#64dd17);
+  color: #173b19;
+}
+
+.b-gray {
+  background: linear-gradient(135deg,#7950a9,#583b83);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff20;
+  gap: 8px;
+}
+
+.thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #24163d;
+  border: 2px solid #ffcf69;
+  cursor: pointer;
+}
+
+.sub {
+  font-size: 12px;
+  color: #d6c7eb;
+}
+
+.ic {
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.c-edit { background: #ff8f00; }
+.c-del { background: #ed4561; }
+.c-undo { background: #0097a7; }
+
+.hide { display: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.p-card {
+  background: linear-gradient(160deg,#53367c,#30204e);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #76579b;
+  text-align: center;
+  box-shadow: 0 5px 12px #0004;
+}
+
+.p-card.sel {
+  border: 3px solid #69f0ae;
+  box-shadow: 0 0 12px #69f0ae66;
+}
+
+.p-img {
+  width: 100%;
+  height: 115px;
+  object-fit: cover;
+  background: #24163d;
+  cursor: pointer;
+}
+
+.qty-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 9px 0;
+}
+
+.q-btn {
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 10px;
+  background: #ff5c93;
+  color: white;
+  font-size: 21px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.q-plus { background: #00c853; }
+
+.sub-tag {
+  background: linear-gradient(90deg,#f9a825,#ffca28);
+  color: #422900;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg,#24143d,#49316f);
+  border-top: 3px solid #69f0ae;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 -5px 15px #0005;
+  z-index: 10;
+}
+
+.total-box {
+  text-align: center;
+  padding: 14px;
+  background: linear-gradient(135deg,#174d49,#176d52);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #69f0ae66;
+}
+
+.empty {
+  text-align: center;
+  padding: 20px;
+  color: #d6c7eb;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+@media(max-width:350px) {
+  .tab {font-size:11px;padding:10px 2px;}
+  .grid {gap:7px;}
+  .p-img {height:90px;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🪨🧴 LUIS DONALDO 🪵🪅</h1>
+
+<div class="tabs">
+  <button class="tab active" onclick="ver('inv',this)">📦 Inventario</button>
+  <button class="tab" onclick="ver('ven',this)">🛒 Vender</button>
+  <button class="tab" onclick="ver('tot',this)">🏆 Totales</button>
+</div>
+
+<!-- INVENTARIO -->
+<div id="p-inv">
+
+  <div class="card">
+    <h3 id="f-tit" style="margin:0 0 10px">✨ Agregar Producto</h3>
+
+    <input type="hidden" id="e-id">
+
+    <input type="text" id="p-nom"
+    placeholder="📝 Nombre del producto">
+
+    <input type="number" id="p-pre"
+    placeholder="💰 Precio ($ MXN)" step="0.01" min="0">
+
+    <input type="number" id="p-stk"
+    placeholder="📦 Cantidad en stock" min="0" step="1">
+
+    <input type="file" id="p-img" accept="image/*"
+    onchange="leerFoto(this)">
+
+    <button class="btn b-blue" id="b-save"
+    onclick="guardar()">💾 ¡Guardar producto!</button>
+
+    <button class="btn b-gray hide" id="b-canc"
+    style="margin-top:8px"
+    onclick="cancelar()">❌ Cancelar</button>
+  </div>
+
+  <div class="card">
+    <input type="text" id="bus"
+    placeholder="🔍 Buscar producto..."
+    oninput="renderInv()">
+
+    <div id="l-prod"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px">🔄 Respaldo y transferencia</h3>
+
+    <div class="backup-actions">
+      <button class="btn b-gray" onclick="respaldo()">🎁 Descargar JSON</button>
+      <button class="btn b-blue" onclick="copiarRespaldo()">📋 Copiar respaldo</button>
+    </div>
+
+    <textarea id="txt-respaldo" rows="4"
+      placeholder="Aquí aparece el texto de respaldo para copiarlo, o pega aquí el respaldo del otro teléfono..."></textarea>
+
+    <div class="backup-actions" style="margin-bottom:0">
+      <button class="btn b-green" onclick="importarTexto()">📥 Cargar texto</button>
+      <label class="btn b-gray" style="text-align:center;margin:0">
+        📂 Subir .json
+        <input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importarArchivo(this)">
+      </label>
+    </div>
+  </div>
+
+</div>
+
+<!-- VENTAS -->
+<div id="p-ven" class="hide">
+
+  <div class="grid" id="g-ven"></div>
+
+  <div class="bar">
+    <div>
+      <div class="sub">💰 Total acumulado</div>
+      <b style="font-size:19px;color:#69f0ae"
+      id="v-acum">$0.00</b>
+    </div>
+
+    <button class="btn b-green"
+    style="width:auto;padding:12px 18px"
+    onclick="cobrar()">💚 ¡COBRAR!</button>
+  </div>
+
+</div>
+
+<!-- TOTALES -->
+<div id="p-tot" class="hide">
+
+  <div class="card">
+
+    <div class="total-box">
+      <div class="sub">🏆 TOTAL VENDIDO</div>
+      <b style="font-size:25px;color:#69f0ae"
+      id="t-din">$0.00 MXN</b>
+    </div>
+
+    <h3>🧾 Historial de ventas</h3>
+
+    <div id="l-ven"></div>
+
+  </div>
+
+</div>
+
+<script>
+
+var prods=JSON.parse(localStorage.getItem('negocio_productos'))||[];
+var vens=JSON.parse(localStorage.getItem('negocio_ventas'))||[];
+
+var car={},foto='';
+
+var noImg="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%232c2c2c'/><text x='50%' y='55%' font-size='30' text-anchor='middle' fill='%23888'>📦</text></svg>";
+
+function sync(){
+  localStorage.setItem('negocio_productos',JSON.stringify(prods));
+  localStorage.setItem('negocio_ventas',JSON.stringify(vens));
+}
+
+function leerFoto(inp){
+  if(!inp.files[0])return;
+
+  var r=new FileReader();
+
+  r.onload=function(e){
+    var img=new Image();
+
+    img.onload=function(){
+      var c=document.createElement('canvas'),m=220,w=img.width,h=img.height;
+
+      if(w>h&&w>m){
+        h*=m/w;w=m;
+      }else if(h>m){
+        w*=m/h;h=m;
+      }
+
+      c.width=w;
+      c.height=h;
+
+      c.getContext('2d').drawImage(img,0,0,w,h);
+
+      foto=c.toDataURL('image/jpeg',0.7);
+    };
+
+    img.src=e.target.result;
+  };
+
+  r.readAsDataURL(inp.files[0]);
+}
+
+function ver(t,b){
+
+  ['inv','ven','tot'].forEach(function(x){
+    document.getElementById('p-'+x).classList.add('hide');
+  });
+
+  document.querySelectorAll('.tab').forEach(function(x){
+    x.classList.remove('active');
+  });
+
+  document.getElementById('p-'+t).classList.remove('hide');
+
+  b.classList.add('active');
+
+  if(t==='inv')renderInv();
+  if(t==='ven')renderGrid();
+  if(t==='tot')renderTot();
+}
+
+function guardar(){
+
+  var id=document.getElementById('e-id').value;
+  var nom=document.getElementById('p-nom').value.trim();
+  var pre=parseFloat(document.getElementById('p-pre').value);
+  var stk=Number(document.getElementById('p-stk').value);
+
+  if(!nom||!document.getElementById('p-pre').value||
+  !document.getElementById('p-stk').value||
+  !Number.isFinite(pre)||pre<0||
+  !Number.isInteger(stk)||stk<0){
+    return alert('⚠️ Llena correctamente nombre, precio y cantidad');
+  }
+
+  if(id){
+
+    prods.forEach(function(p){
+      if(p.id==id){
+        p.nombre=nom;
+        p.precio=pre;
+        p.stock=stk;
+        if(foto)p.img=foto;
+      }
+    });
+
+  }else{
+
+    prods.push({
+      id:Date.now(),
+      nombre:nom,
+      precio:pre,
+      stock:stk,
+      img:foto
+    });
+
+  }
+
+  cancelar();
+  sync();
+  renderInv();
+}
+
+function editar(id){
+
+  var p=prods.find(function(x){return x.id===id;});
+  if(!p)return;
+
+  document.getElementById('e-id').value=p.id;
+  document.getElementById('p-nom').value=p.nombre;
+  document.getElementById('p-pre').value=p.precio;
+  document.getElementById('p-stk').value=p.stock;
+
+  foto=p.img||'';
+
+  document.getElementById('f-tit').innerText='✏️ Corregir Producto';
+  document.getElementById('b-save').innerText='💾 Actualizar producto';
+  document.getElementById('b-canc').classList.remove('hide');
+
+  window.scrollTo(0,0);
+}
+
+function cancelar(){
+
+  ['e-id','p-nom','p-pre','p-stk','p-img'].forEach(function(x){
+    document.getElementById(x).value='';
+  });
+
+  foto='';
+
+  document.getElementById('f-tit').innerText='✨ Agregar Producto';
+  document.getElementById('b-save').innerText='💾 ¡Guardar producto!';
+  document.getElementById('b-canc').classList.add('hide');
+}
+
+function borrar(id){
+
+  if(!confirm('🗑️ ¿Borrar este producto?'))return;
+
+  prods=prods.filter(function(p){return p.id!==id;});
+
+  delete car[id];
+
+  sync();
+  renderInv();
+}
+
+function bajarFoto(id){
+  var p=prods.find(function(x){return x.id===id;});
+  if(!p||!p.img)return alert('Este producto no tiene foto guardada.');
+
+  try{
+    var a=document.createElement('a');
+    a.href=p.img;
+    a.download=p.nombre.toLowerCase().replace(/\s+/g,'_')+'.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }catch(e){}
+
+  var w=window.open();
+  if(w){
+    w.document.write('<title>'+escapeHTML(p.nombre)+'</title><img src="'+p.img+'" style="max-width:100%;height:auto;display:block;margin:auto">');
+  }
+}
+
+function renderInv(){
+
+  var f=document.getElementById('bus').value.toLowerCase(),h='';
+
+  prods.forEach(function(p){
+
+    if(p.nombre.toLowerCase().indexOf(f)<0)return;
+
+    h+='<div class="row">'+
+    '<img class="thumb" src="'+(p.img||noImg)+'" onclick="bajarFoto('+p.id+')">'+
+    '<div style="flex:1;min-width:0"><b>'+escapeHTML(p.nombre)+'</b>'+
+    '<div class="sub">$'+Number(p.precio).toFixed(2)+
+    ' | Stock: <b>'+p.stock+'</b></div></div>'+
+    (p.img?'<button class="ic b-blue" onclick="bajarFoto('+p.id+')">🖼️</button>':'')+
+    '<button class="ic c-edit" onclick="editar('+p.id+')">✏️</button>'+
+    '<button class="ic c-del" onclick="borrar('+p.id+')">🗑️</button>'+
+    '</div>';
+
+  });
+
+  document.getElementById('l-prod').innerHTML=
+  h||'<div class="empty">📦 No hay productos todavía</div>';
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function cant(id,d){
+
+  var p=prods.find(function(x){return x.id===id;});
+  if(!p)return;
+
+  var n=(car[id]||0)+d;
+
+  if(n<0)return;
+
+  if(n>p.stock)return alert('⚠️ ¡No hay suficiente stock!');
+
+  if(n===0)delete car[id];
+  else car[id]=n;
+
+  renderGrid();
+}
+
+function renderGrid(){
+
+  var tot=0,h='';
+
+  prods.forEach(function(p){
+
+    var c=car[p.id]||0;
+    var s=c*p.precio;
+
+    tot+=s;
+
+    h+='<div class="p-card '+(c>0?'sel':'')+'">'+
+    '<img class="p-img" src="'+(p.img||noImg)+'" onclick="cant('+p.id+',1)">'+
+    '<div style="padding:7px"><b>'+escapeHTML(p.nombre)+'</b>'+
+    '<div class="sub">$'+Number(p.precio).toFixed(2)+
+    ' (Stock: '+p.stock+')</div>'+
+    '<div class="qty-box">'+
+    '<button class="q-btn" onclick="cant('+p.id+',-1)">−</button>'+
+    '<b>'+c+'</b>'+
+    '<button class="q-btn q-plus" onclick="cant('+p.id+',1)">+</button>'+
+    '</div></div>'+
+    '<div class="sub-tag">Subtotal: $'+s.toFixed(2)+'</div></div>';
+
+  });
+
+  document.getElementById('g-ven').innerHTML=
+  h||'<div class="empty">🛒 No hay productos disponibles</div>';
+
+  document.getElementById('v-acum').innerText='$'+tot.toFixed(2)+' MXN';
+}
+
+function cobrar(){
+
+  var ids=Object.keys(car);
+
+  if(!ids.length)return alert('🛒 Selecciona productos primero');
+
+  var d=new Date();
+  var hr=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var fecha=d.toLocaleDateString('es-MX');
+
+  ids.forEach(function(id){
+
+    var p=prods.find(function(x){return x.id==id;});
+    var c=car[id];
+
+    if(p&&c>0){
+
+      p.stock-=c;
+
+      vens.unshift({
+        id:Date.now()+Math.random(),
+        pid:p.id,
+        nom:p.nombre,
+        can:c,
+        tot:c*p.precio,
+        hr:hr,
+        fecha:fecha
+      });
+
+    }
+
+  });
+
+  car={};
+
+  sync();
+
+  alert('🎉 ¡Venta cobrada exitosamente!');
+
+  renderGrid();
+}
+
+function devolver(vid){
+
+  var i=vens.findIndex(function(v){return v.id===vid;});
+
+  if(i<0)return;
+
+  var v=vens[i];
+
+  if(!confirm('↩️ ¿Regresar '+v.can+' de '+v.nom+' al stock?'))return;
+
+  var p=prods.find(function(x){return x.id===v.pid;});
+
+  if(p)p.stock+=v.can;
+
+  vens.splice(i,1);
+
+  sync();
+  renderTot();
+}
+
+function renderTot(){
+
+  var sum=0,h='';
+
+  vens.forEach(function(v){
+
+    sum+=v.tot;
+
+    h+='<div class="row">'+
+    '<div style="flex:1"><b>'+escapeHTML(v.nom)+
+    ' (x'+v.can+')</b>'+
+    '<div class="sub">$'+Number(v.tot).toFixed(2)+
+    ' • '+(v.fecha||'Fecha anterior')+' '+v.hr+'</div></div>'+
+    '<button class="ic c-undo" onclick="devolver('+v.id+')">↩️ Devolver</button>'+
+    '</div>';
+
+  });
+
+  document.getElementById('l-ven').innerHTML=
+  h||'<div class="empty">🧾 Todavía no hay ventas</div>';
+
+  document.getElementById('t-din').innerText=
+  '$'+sum.toFixed(2)+' MXN';
+}
+
+function obtenerRespaldoJSON(){
+  return JSON.stringify({productos:prods,ventas:vens},null,2);
+}
+
+function respaldo(){
+  try{
+    var url=URL.createObjectURL(
+      new Blob([obtenerRespaldoJSON()],{type:'application/json'})
+    );
+    var a=document.createElement('a');
+    a.href=url;
+    a.download='LUIS_DONALDO_respaldo.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1500);
+  }catch(e){
+    copiarRespaldo();
+  }
+}
+
+function copiarRespaldo(){
+  var texto=obtenerRespaldoJSON();
+  var box=document.getElementById('txt-respaldo');
+  box.value=texto;
+  box.focus();
+  box.select();
+
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(function(){
+      alert('✅ Respaldo copiado. Pégalo en el otro teléfono.');
+    }).catch(function(){
+      alert('ℹ️ El texto ya quedó abajo: mantenlo presionado y copia todo.');
+    });
+  }else{
+    alert('ℹ️ El texto ya quedó abajo: mantenlo presionado y copia todo.');
+  }
+}
+
+function aplicarRespaldo(texto){
+  var data=JSON.parse(texto);
+  if(!data||!Array.isArray(data.productos)){
+    return alert('⚠️ El respaldo no tiene el formato esperado.');
+  }
+  if(!confirm('⚠️ Esto reemplazará los productos y ventas actuales de este teléfono. ¿Continuar?'))return;
+
+  prods=data.productos;
+  vens=Array.isArray(data.ventas)?data.ventas:[];
+  car={};
+  sync();
+  renderInv();
+  alert('✅ Respaldo cargado con sus fotos.');
+}
+
+function importarTexto(){
+  var texto=document.getElementById('txt-respaldo').value.trim();
+  if(!texto)return alert('⚠️ Pega primero el texto de respaldo.');
+  try{
+    aplicarRespaldo(texto);
+  }catch(e){
+    alert('❌ Texto JSON inválido.');
+  }
+}
+
+function importarArchivo(inp){
+  if(!inp.files||!inp.files[0])return;
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      aplicarRespaldo(e.target.result);
+    }catch(err){
+      alert('❌ El archivo no es un respaldo válido.');
+    }
+    inp.value='';
+  };
+  r.readAsText(inp.files[0]);
+}
+
+renderInv();
+
+</script>
+
+</body>
+</html>

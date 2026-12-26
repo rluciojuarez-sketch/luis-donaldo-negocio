@@ -328,103 +328,124 @@ input::placeholder { color: #c5b3df; }
 
 <script>
 
-var prods=JSON.parse(localStorage.getItem('negocio_productos'))||[];
-var vens=JSON.parse(localStorage.getItem('negocio_ventas'))||[];
+function crearIcono(emoji, color1, color2, etiqueta){
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'>" +
+    "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+    "<stop offset='0%' stop-color='" + color1 + "'/>" +
+    "<stop offset='100%' stop-color='" + color2 + "'/>" +
+    "</linearGradient></defs>" +
+    "<rect width='220' height='220' rx='18' fill='url(#g)'/>" +
+    "<text x='50%' y='48%' font-size='84' text-anchor='middle' dominant-baseline='middle'>" + emoji + "</text>" +
+    "<text x='50%' y='82%' font-family='Trebuchet MS, sans-serif' font-size='22' font-weight='bold' text-anchor='middle' fill='#fff'>" + etiqueta + "</text>" +
+    "</svg>";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
 
-var car={},foto='';
+var imgBase = {
+  pinata: crearIcono('🪅', '#ff4fa3', '#7b1fa2', 'PIÑATA'),
+  carbon: crearIcono('🪨', '#455a64', '#1c262b', 'CARBÓN'),
+  lena: crearIcono('🪵', '#8d6e63', '#4e342e', 'LEÑA'),
+  almoroles: crearIcono('🧴', '#00acc1', '#004d40', 'ALMOROLES')
+};
 
-var noImg="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%232c2c2c'/><text x='50%' y='55%' font-size='30' text-anchor='middle' fill='%23888'>📦</text></svg>";
+var noImg = crearIcono('📦', '#49316f', '#24163d', 'PRODUCTO');
+
+function obtenerImagenPorNombre(nombre){
+  var n = String(nombre || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if(n.indexOf('pinat') >= 0) return imgBase.pinata;
+  if(n.indexOf('carbon') >= 0) return imgBase.carbon;
+  if(n.indexOf('lena') >= 0) return imgBase.lena;
+  if(n.indexOf('almorol') >= 0) return imgBase.almoroles;
+  return noImg;
+}
+
+var prodsGuardados = JSON.parse(localStorage.getItem('negocio_productos'));
+var prods = Array.isArray(prodsGuardados) && prodsGuardados.length > 0
+  ? prodsGuardados
+  : [
+      { id: 1, nombre: 'Piñata', precio: 150, stock: 10, img: imgBase.pinata },
+      { id: 2, nombre: 'Carbón', precio: 80, stock: 20, img: imgBase.carbon },
+      { id: 3, nombre: 'Leña', precio: 60, stock: 15, img: imgBase.lena },
+      { id: 4, nombre: 'Almoroles', precio: 50, stock: 20, img: imgBase.almoroles }
+    ];
+
+var vens = JSON.parse(localStorage.getItem('negocio_ventas')) || [];
+var car = {}, foto = '';
 
 function sync(){
-  localStorage.setItem('negocio_productos',JSON.stringify(prods));
-  localStorage.setItem('negocio_ventas',JSON.stringify(vens));
+  localStorage.setItem('negocio_productos', JSON.stringify(prods));
+  localStorage.setItem('negocio_ventas', JSON.stringify(vens));
 }
 
 function leerFoto(inp){
-  if(!inp.files[0])return;
-
-  var r=new FileReader();
-
-  r.onload=function(e){
-    var img=new Image();
-
-    img.onload=function(){
-      var c=document.createElement('canvas'),m=220,w=img.width,h=img.height;
-
-      if(w>h&&w>m){
-        h*=m/w;w=m;
-      }else if(h>m){
-        w*=m/h;h=m;
+  if(!inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'), m = 220, w = img.width, h = img.height;
+      if(w > h && w > m){
+        h *= m / w; w = m;
+      } else if(h > m){
+        w *= m / h; h = m;
       }
-
-      c.width=w;
-      c.height=h;
-
-      c.getContext('2d').drawImage(img,0,0,w,h);
-
-      foto=c.toDataURL('image/jpeg',0.7);
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      foto = c.toDataURL('image/jpeg', 0.7);
     };
-
-    img.src=e.target.result;
+    img.src = e.target.result;
   };
-
   r.readAsDataURL(inp.files[0]);
 }
 
-function ver(t,b){
-
+function ver(t, b){
   ['inv','ven','tot'].forEach(function(x){
-    document.getElementById('p-'+x).classList.add('hide');
+    document.getElementById('p-' + x).classList.add('hide');
   });
-
   document.querySelectorAll('.tab').forEach(function(x){
     x.classList.remove('active');
   });
-
-  document.getElementById('p-'+t).classList.remove('hide');
-
+  document.getElementById('p-' + t).classList.remove('hide');
   b.classList.add('active');
-
-  if(t==='inv')renderInv();
-  if(t==='ven')renderGrid();
-  if(t==='tot')renderTot();
+  if(t === 'inv') renderInv();
+  if(t === 'ven') renderGrid();
+  if(t === 'tot') renderTot();
 }
 
 function guardar(){
+  var id = document.getElementById('e-id').value;
+  var nom = document.getElementById('p-nom').value.trim();
+  var pre = parseFloat(document.getElementById('p-pre').value);
+  var stk = Number(document.getElementById('p-stk').value);
 
-  var id=document.getElementById('e-id').value;
-  var nom=document.getElementById('p-nom').value.trim();
-  var pre=parseFloat(document.getElementById('p-pre').value);
-  var stk=Number(document.getElementById('p-stk').value);
-
-  if(!nom||!document.getElementById('p-pre').value||
-  !document.getElementById('p-stk').value||
-  !Number.isFinite(pre)||pre<0||
-  !Number.isInteger(stk)||stk<0){
+  if(!nom || !document.getElementById('p-pre').value ||
+  !document.getElementById('p-stk').value ||
+  !Number.isFinite(pre) || pre < 0 ||
+  !Number.isInteger(stk) || stk < 0){
     return alert('⚠️ Llena correctamente nombre, precio y cantidad');
   }
 
-  if(id){
+  var imagenFinal = foto || obtenerImagenPorNombre(nom);
 
+  if(id){
     prods.forEach(function(p){
-      if(p.id==id){
-        p.nombre=nom;
-        p.precio=pre;
-        p.stock=stk;
-        if(foto)p.img=foto;
+      if(p.id == id){
+        p.nombre = nom;
+        p.precio = pre;
+        p.stock = stk;
+        p.img = foto || p.img || obtenerImagenPorNombre(nom);
       }
     });
-
-  }else{
-
+  } else {
     prods.push({
-      id:Date.now(),
-      nombre:nom,
-      precio:pre,
-      stock:stk,
-      img:foto
+      id: Date.now(),
+      nombre: nom,
+      precio: pre,
+      stock: stk,
+      img: imagenFinal
     });
-
   }
 
   cancelar();
@@ -433,233 +454,199 @@ function guardar(){
 }
 
 function editar(id){
+  var p = prods.find(function(x){ return x.id === id; });
+  if(!p) return;
 
-  var p=prods.find(function(x){return x.id===id;});
-  if(!p)return;
+  document.getElementById('e-id').value = p.id;
+  document.getElementById('p-nom').value = p.nombre;
+  document.getElementById('p-pre').value = p.precio;
+  document.getElementById('p-stk').value = p.stock;
 
-  document.getElementById('e-id').value=p.id;
-  document.getElementById('p-nom').value=p.nombre;
-  document.getElementById('p-pre').value=p.precio;
-  document.getElementById('p-stk').value=p.stock;
+  foto = p.img || '';
 
-  foto=p.img||'';
-
-  document.getElementById('f-tit').innerText='✏️ Corregir Producto';
-  document.getElementById('b-save').innerText='💾 Actualizar producto';
+  document.getElementById('f-tit').innerText = '✏️ Corregir Producto';
+  document.getElementById('b-save').innerText = '💾 Actualizar producto';
   document.getElementById('b-canc').classList.remove('hide');
 
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
 }
 
 function cancelar(){
-
   ['e-id','p-nom','p-pre','p-stk','p-img'].forEach(function(x){
-    document.getElementById(x).value='';
+    document.getElementById(x).value = '';
   });
-
-  foto='';
-
-  document.getElementById('f-tit').innerText='✨ Agregar Producto';
-  document.getElementById('b-save').innerText='💾 ¡Guardar producto!';
+  foto = '';
+  document.getElementById('f-tit').innerText = '✨ Agregar Producto';
+  document.getElementById('b-save').innerText = '💾 ¡Guardar producto!';
   document.getElementById('b-canc').classList.add('hide');
 }
 
 function borrar(id){
-
-  if(!confirm('🗑️ ¿Borrar este producto?'))return;
-
-  prods=prods.filter(function(p){return p.id!==id;});
-
+  if(!confirm('🗑️ ¿Borrar este producto?')) return;
+  prods = prods.filter(function(p){ return p.id !== id; });
   delete car[id];
-
   sync();
   renderInv();
 }
 
 function bajarFoto(id){
-  var p=prods.find(function(x){return x.id===id;});
-  if(!p||!p.img)return alert('Este producto no tiene foto guardada.');
+  var p = prods.find(function(x){ return x.id === id; });
+  var src = (p && (p.img || obtenerImagenPorNombre(p.nombre))) || '';
+  if(!p || !src) return alert('Este producto no tiene foto guardada.');
 
   try{
-    var a=document.createElement('a');
-    a.href=p.img;
-    a.download=p.nombre.toLowerCase().replace(/\s+/g,'_')+'.jpg';
+    var a = document.createElement('a');
+    a.href = src;
+    a.download = p.nombre.toLowerCase().replace(/\s+/g,'_') + '.jpg';
     document.body.appendChild(a);
     a.click();
     a.remove();
-  }catch(e){}
+  } catch(e){}
 
-  var w=window.open();
+  var w = window.open();
   if(w){
-    w.document.write('<title>'+escapeHTML(p.nombre)+'</title><img src="'+p.img+'" style="max-width:100%;height:auto;display:block;margin:auto">');
+    w.document.write('<title>' + escapeHTML(p.nombre) + '</title><img src="' + src + '" style="max-width:100%;height:auto;display:block;margin:auto">');
   }
 }
 
 function renderInv(){
-
-  var f=document.getElementById('bus').value.toLowerCase(),h='';
+  var f = document.getElementById('bus').value.toLowerCase(), h = '';
 
   prods.forEach(function(p){
+    if(p.nombre.toLowerCase().indexOf(f) < 0) return;
+    var src = p.img || obtenerImagenPorNombre(p.nombre);
 
-    if(p.nombre.toLowerCase().indexOf(f)<0)return;
-
-    h+='<div class="row">'+
-    '<img class="thumb" src="'+(p.img||noImg)+'" onclick="bajarFoto('+p.id+')">'+
-    '<div style="flex:1;min-width:0"><b>'+escapeHTML(p.nombre)+'</b>'+
-    '<div class="sub">$'+Number(p.precio).toFixed(2)+
-    ' | Stock: <b>'+p.stock+'</b></div></div>'+
-    (p.img?'<button class="ic b-blue" onclick="bajarFoto('+p.id+')">🖼️</button>':'')+
-    '<button class="ic c-edit" onclick="editar('+p.id+')">✏️</button>'+
-    '<button class="ic c-del" onclick="borrar('+p.id+')">🗑️</button>'+
+    h += '<div class="row">' +
+    '<img class="thumb" src="' + src + '" onclick="bajarFoto(' + p.id + ')">' +
+    '<div style="flex:1;min-width:0"><b>' + escapeHTML(p.nombre) + '</b>' +
+    '<div class="sub">$' + Number(p.precio).toFixed(2) +
+    ' | Stock: <b>' + p.stock + '</b></div></div>' +
+    '<button class="ic b-blue" onclick="bajarFoto(' + p.id + ')">🖼️</button>' +
+    '<button class="ic c-edit" onclick="editar(' + p.id + ')">✏️</button>' +
+    '<button class="ic c-del" onclick="borrar(' + p.id + ')">🗑️</button>' +
     '</div>';
-
   });
 
-  document.getElementById('l-prod').innerHTML=
-  h||'<div class="empty">📦 No hay productos todavía</div>';
+  document.getElementById('l-prod').innerHTML =
+  h || '<div class="empty">📦 No hay productos todavía</div>';
 }
 
 function escapeHTML(s){
-  return String(s).replace(/[&<>"']/g,function(c){
+  return String(s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
 
-function cant(id,d){
+function cant(id, d){
+  var p = prods.find(function(x){ return x.id === id; });
+  if(!p) return;
 
-  var p=prods.find(function(x){return x.id===id;});
-  if(!p)return;
+  var n = (car[id] || 0) + d;
+  if(n < 0) return;
+  if(n > p.stock) return alert('⚠️ ¡No hay suficiente stock!');
 
-  var n=(car[id]||0)+d;
-
-  if(n<0)return;
-
-  if(n>p.stock)return alert('⚠️ ¡No hay suficiente stock!');
-
-  if(n===0)delete car[id];
-  else car[id]=n;
+  if(n === 0) delete car[id];
+  else car[id] = n;
 
   renderGrid();
 }
 
 function renderGrid(){
-
-  var tot=0,h='';
+  var tot = 0, h = '';
 
   prods.forEach(function(p){
+    var c = car[p.id] || 0;
+    var s = c * p.precio;
+    var src = p.img || obtenerImagenPorNombre(p.nombre);
+    tot += s;
 
-    var c=car[p.id]||0;
-    var s=c*p.precio;
-
-    tot+=s;
-
-    h+='<div class="p-card '+(c>0?'sel':'')+'">'+
-    '<img class="p-img" src="'+(p.img||noImg)+'" onclick="cant('+p.id+',1)">'+
-    '<div style="padding:7px"><b>'+escapeHTML(p.nombre)+'</b>'+
-    '<div class="sub">$'+Number(p.precio).toFixed(2)+
-    ' (Stock: '+p.stock+')</div>'+
-    '<div class="qty-box">'+
-    '<button class="q-btn" onclick="cant('+p.id+',-1)">−</button>'+
-    '<b>'+c+'</b>'+
-    '<button class="q-btn q-plus" onclick="cant('+p.id+',1)">+</button>'+
-    '</div></div>'+
-    '<div class="sub-tag">Subtotal: $'+s.toFixed(2)+'</div></div>';
-
+    h += '<div class="p-card ' + (c > 0 ? 'sel' : '') + '">' +
+    '<img class="p-img" src="' + src + '" onclick="cant(' + p.id + ',1)">' +
+    '<div style="padding:7px"><b>' + escapeHTML(p.nombre) + '</b>' +
+    '<div class="sub">$' + Number(p.precio).toFixed(2) +
+    ' (Stock: ' + p.stock + ')</div>' +
+    '<div class="qty-box">' +
+    '<button class="q-btn" onclick="cant(' + p.id + ',-1)">−</button>' +
+    '<b>' + c + '</b>' +
+    '<button class="q-btn q-plus" onclick="cant(' + p.id + ',1)">+</button>' +
+    '</div></div>' +
+    '<div class="sub-tag">Subtotal: $' + s.toFixed(2) + '</div></div>';
   });
 
-  document.getElementById('g-ven').innerHTML=
-  h||'<div class="empty">🛒 No hay productos disponibles</div>';
+  document.getElementById('g-ven').innerHTML =
+  h || '<div class="empty">🛒 No hay productos disponibles</div>';
 
-  document.getElementById('v-acum').innerText='$'+tot.toFixed(2)+' MXN';
+  document.getElementById('v-acum').innerText = '$' + tot.toFixed(2) + ' MXN';
 }
 
 function cobrar(){
+  var ids = Object.keys(car);
+  if(!ids.length) return alert('🛒 Selecciona productos primero');
 
-  var ids=Object.keys(car);
-
-  if(!ids.length)return alert('🛒 Selecciona productos primero');
-
-  var d=new Date();
-  var hr=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
-  var fecha=d.toLocaleDateString('es-MX');
+  var d = new Date();
+  var hr = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  var fecha = d.toLocaleDateString('es-MX');
 
   ids.forEach(function(id){
-
-    var p=prods.find(function(x){return x.id==id;});
-    var c=car[id];
-
-    if(p&&c>0){
-
-      p.stock-=c;
-
+    var p = prods.find(function(x){ return x.id == id; });
+    var c = car[id];
+    if(p && c > 0){
+      p.stock -= c;
       vens.unshift({
-        id:Date.now()+Math.random(),
-        pid:p.id,
-        nom:p.nombre,
-        can:c,
-        tot:c*p.precio,
-        hr:hr,
-        fecha:fecha
+        id: Date.now() + Math.random(),
+        pid: p.id,
+        nom: p.nombre,
+        can: c,
+        tot: c * p.precio,
+        hr: hr,
+        fecha: fecha
       });
-
     }
-
   });
 
-  car={};
-
+  car = {};
   sync();
-
   alert('🎉 ¡Venta cobrada exitosamente!');
-
   renderGrid();
 }
 
 function devolver(vid){
+  var i = vens.findIndex(function(v){ return v.id === vid; });
+  if(i < 0) return;
 
-  var i=vens.findIndex(function(v){return v.id===vid;});
+  var v = vens[i];
+  if(!confirm('↩️ ¿Regresar ' + v.can + ' de ' + v.nom + ' al stock?')) return;
 
-  if(i<0)return;
+  var p = prods.find(function(x){ return x.id === v.pid; });
+  if(p) p.stock += v.can;
 
-  var v=vens[i];
-
-  if(!confirm('↩️ ¿Regresar '+v.can+' de '+v.nom+' al stock?'))return;
-
-  var p=prods.find(function(x){return x.id===v.pid;});
-
-  if(p)p.stock+=v.can;
-
-  vens.splice(i,1);
-
+  vens.splice(i, 1);
   sync();
   renderTot();
 }
 
 function renderTot(){
-
-  var sum=0,h='';
+  var sum = 0, h = '';
 
   vens.forEach(function(v){
-
-    sum+=v.tot;
-
-    h+='<div class="row">'+
-    '<div style="flex:1"><b>'+escapeHTML(v.nom)+
-    ' (x'+v.can+')</b>'+
-    '<div class="sub">$'+Number(v.tot).toFixed(2)+
-    ' • '+(v.fecha||'Fecha anterior')+' '+v.hr+'</div></div>'+
-    '<button class="ic c-undo" onclick="devolver('+v.id+')">↩️ Devolver</button>'+
+    sum += v.tot;
+    h += '<div class="row">' +
+    '<div style="flex:1"><b>' + escapeHTML(v.nom) +
+    ' (x' + v.can + ')</b>' +
+    '<div class="sub">$' + Number(v.tot).toFixed(2) +
+    ' • ' + (v.fecha || 'Fecha anterior') + ' ' + v.hr + '</div></div>' +
+    '<button class="ic c-undo" onclick="devolver(' + v.id + ')">↩️ Devolver</button>' +
     '</div>';
-
   });
 
-  document.getElementById('l-ven').innerHTML=
-  h||'<div class="empty">🧾 Todavía no hay ventas</div>';
+  document.getElementById('l-ven').innerHTML =
+  h || '<div class="empty">🧾 Todavía no hay ventas</div>';
 
-  document.getElementById('t-din').innerText=
-  '$'+sum.toFixed(2)+' MXN';
+  document.getElementById('t-din').innerText =
+  '$' + sum.toFixed(2) + ' MXN';
 }
 
+sync();
 renderInv();
 
 </script>

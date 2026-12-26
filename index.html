@@ -63,7 +63,7 @@ h3 { color: #ffdf75; }
   box-shadow: 0 5px 15px #0004;
 }
 
-input, textarea {
+input {
   width: 100%;
   padding: 13px;
   margin-bottom: 10px;
@@ -74,7 +74,7 @@ input, textarea {
   font-size: 14px;
 }
 
-input::placeholder, textarea::placeholder { color: #c5b3df; }
+input::placeholder { color: #c5b3df; }
 
 .btn {
   width: 100%;
@@ -232,13 +232,6 @@ input::placeholder, textarea::placeholder { color: #c5b3df; }
   color: #d6c7eb;
 }
 
-.backup-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
 @media(max-width:350px) {
   .tab {font-size:11px;padding:10px 2px;}
   .grid {gap:7px;}
@@ -291,26 +284,6 @@ input::placeholder, textarea::placeholder { color: #c5b3df; }
     oninput="renderInv()">
 
     <div id="l-prod"></div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin:0 0 10px">🔄 Respaldo y transferencia</h3>
-
-    <div class="backup-actions">
-      <button class="btn b-gray" onclick="respaldo()">🎁 Descargar JSON</button>
-      <button class="btn b-blue" onclick="copiarRespaldo()">📋 Copiar respaldo</button>
-    </div>
-
-    <textarea id="txt-respaldo" rows="4"
-      placeholder="Aquí aparece el texto de respaldo para copiarlo, o pega aquí el respaldo del otro teléfono..."></textarea>
-
-    <div class="backup-actions" style="margin-bottom:0">
-      <button class="btn b-green" onclick="importarTexto()">📥 Cargar texto</button>
-      <label class="btn b-gray" style="text-align:center;margin:0">
-        📂 Subir .json
-        <input type="file" accept=".json,application/json,text/plain" style="display:none" onchange="importarArchivo(this)">
-      </label>
-    </div>
   </div>
 
 </div>
@@ -685,84 +658,6 @@ function renderTot(){
 
   document.getElementById('t-din').innerText=
   '$'+sum.toFixed(2)+' MXN';
-}
-
-function obtenerRespaldoJSON(){
-  return JSON.stringify({productos:prods,ventas:vens},null,2);
-}
-
-function respaldo(){
-  try{
-    var url=URL.createObjectURL(
-      new Blob([obtenerRespaldoJSON()],{type:'application/json'})
-    );
-    var a=document.createElement('a');
-    a.href=url;
-    a.download='LUIS_DONALDO_respaldo.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},1500);
-  }catch(e){
-    copiarRespaldo();
-  }
-}
-
-function copiarRespaldo(){
-  var texto=obtenerRespaldoJSON();
-  var box=document.getElementById('txt-respaldo');
-  box.value=texto;
-  box.focus();
-  box.select();
-
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(texto).then(function(){
-      alert('✅ Respaldo copiado. Pégalo en el otro teléfono.');
-    }).catch(function(){
-      alert('ℹ️ El texto ya quedó abajo: mantenlo presionado y copia todo.');
-    });
-  }else{
-    alert('ℹ️ El texto ya quedó abajo: mantenlo presionado y copia todo.');
-  }
-}
-
-function aplicarRespaldo(texto){
-  var data=JSON.parse(texto);
-  if(!data||!Array.isArray(data.productos)){
-    return alert('⚠️ El respaldo no tiene el formato esperado.');
-  }
-  if(!confirm('⚠️ Esto reemplazará los productos y ventas actuales de este teléfono. ¿Continuar?'))return;
-
-  prods=data.productos;
-  vens=Array.isArray(data.ventas)?data.ventas:[];
-  car={};
-  sync();
-  renderInv();
-  alert('✅ Respaldo cargado con sus fotos.');
-}
-
-function importarTexto(){
-  var texto=document.getElementById('txt-respaldo').value.trim();
-  if(!texto)return alert('⚠️ Pega primero el texto de respaldo.');
-  try{
-    aplicarRespaldo(texto);
-  }catch(e){
-    alert('❌ Texto JSON inválido.');
-  }
-}
-
-function importarArchivo(inp){
-  if(!inp.files||!inp.files[0])return;
-  var r=new FileReader();
-  r.onload=function(e){
-    try{
-      aplicarRespaldo(e.target.result);
-    }catch(err){
-      alert('❌ El archivo no es un respaldo válido.');
-    }
-    inp.value='';
-  };
-  r.readAsText(inp.files[0]);
 }
 
 renderInv();

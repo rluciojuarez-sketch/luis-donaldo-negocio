@@ -226,6 +226,28 @@ input::placeholder { color: #c5b3df; }
   border: 1px solid #69f0ae66;
 }
 
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-box {
+  background: #24163d;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-val {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffe66d;
+  margin-top: 4px;
+}
+
 .empty {
   text-align: center;
   padding: 20px;
@@ -234,7 +256,7 @@ input::placeholder { color: #c5b3df; }
 
 @media(max-width:350px) {
   .tab {font-size:11px;padding:10px 2px;}
-  .grid {gap:7px;}
+  .grid, .breakdown-grid {gap:7px;}
   .p-img {height:90px;}
 }
 </style>
@@ -318,6 +340,34 @@ input::placeholder { color: #c5b3df; }
       id="t-din">$0.00 MXN</b>
     </div>
 
+    <div class="breakdown-grid">
+      <div class="stat-box">
+        <div class="sub">🪵 Total en leña</div>
+        <div class="stat-val" id="t-lena">$0.00</div>
+        <div class="sub" id="c-lena">0 vendidos</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="sub">🪨 Total en carbón</div>
+        <div class="stat-val" id="t-carbon">$0.00</div>
+        <div class="sub" id="c-carbon">0 vendidos</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="sub">🪅 Total en piñatas</div>
+        <div class="stat-val" id="t-pinata">$0.00</div>
+        <div class="sub" id="c-pinata">0 vendidos</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="sub">🧴 Total en almorol</div>
+        <div class="stat-val" id="t-almorol">$0.00</div>
+        <div class="sub" id="c-almorol">0 vendidos</div>
+      </div>
+    </div>
+
+    <div id="t-otros" class="hide" style="margin-bottom:14px"></div>
+
     <h3>🧾 Historial de ventas</h3>
 
     <div id="l-ven"></div>
@@ -350,13 +400,26 @@ var imgBase = {
 
 var noImg = crearIcono('📦', '#49316f', '#24163d', 'PRODUCTO');
 
+function normalizarTexto(nombre){
+  return String(nombre || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function obtenerCategoria(nombre){
+  var n = normalizarTexto(nombre);
+  if(n.indexOf('pinat') >= 0) return 'pinata';
+  if(n.indexOf('carbon') >= 0) return 'carbon';
+  if(n.indexOf('lena') >= 0) return 'lena';
+  if(n.indexOf('almorol') >= 0) return 'almorol';
+  return 'otro';
+}
+
 function obtenerImagenPorNombre(nombre){
-  var n = String(nombre || '').toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if(n.indexOf('pinat') >= 0) return imgBase.pinata;
-  if(n.indexOf('carbon') >= 0) return imgBase.carbon;
-  if(n.indexOf('lena') >= 0) return imgBase.lena;
-  if(n.indexOf('almorol') >= 0) return imgBase.almoroles;
+  var cat = obtenerCategoria(nombre);
+  if(cat === 'pinata') return imgBase.pinata;
+  if(cat === 'carbon') return imgBase.carbon;
+  if(cat === 'lena') return imgBase.lena;
+  if(cat === 'almorol') return imgBase.almoroles;
   return noImg;
 }
 
@@ -364,10 +427,10 @@ var prodsGuardados = JSON.parse(localStorage.getItem('negocio_productos'));
 var prods = Array.isArray(prodsGuardados) && prodsGuardados.length > 0
   ? prodsGuardados
   : [
-      { id: 1, nombre: 'Piñata', precio: 150, stock: 10, img: imgBase.pinata },
-      { id: 2, nombre: 'Carbón', precio: 80, stock: 20, img: imgBase.carbon },
-      { id: 3, nombre: 'Leña', precio: 60, stock: 15, img: imgBase.lena },
-      { id: 4, nombre: 'Almoroles', precio: 50, stock: 20, img: imgBase.almoroles }
+      { id: 1, nombre: 'Piñata', precio: 300, stock: 50, img: imgBase.pinata },
+      { id: 2, nombre: 'Carbón', precio: 80, stock: 100, img: imgBase.carbon },
+      { id: 3, nombre: 'Leña', precio: 65, stock: 15, img: imgBase.lena },
+      { id: 4, nombre: 'Almoroles', precio: 120, stock: 10, img: imgBase.almoroles }
     ];
 
 var vens = JSON.parse(localStorage.getItem('negocio_ventas')) || [];
@@ -627,17 +690,70 @@ function devolver(vid){
 
 function renderTot(){
   var sum = 0, h = '';
+  var stats = {
+    lena: { monto: 0, cant: 0 },
+    carbon: { monto: 0, cant: 0 },
+    pinata: { monto: 0, cant: 0 },
+    almorol: { monto: 0, cant: 0 }
+  };
+  var otros = {};
 
   vens.forEach(function(v){
-    sum += v.tot;
+    var monto = Number(v.tot) || 0;
+    var cantVendida = Number(v.can) || 0;
+    var cat = obtenerCategoria(v.nom);
+
+    sum += monto;
+
+    if(stats[cat]){
+      stats[cat].monto += monto;
+      stats[cat].cant += cantVendida;
+    } else {
+      var clave = v.nom || 'Producto';
+      if(!otros[clave]) otros[clave] = { monto: 0, cant: 0 };
+      otros[clave].monto += monto;
+      otros[clave].cant += cantVendida;
+    }
+
     h += '<div class="row">' +
     '<div style="flex:1"><b>' + escapeHTML(v.nom) +
     ' (x' + v.can + ')</b>' +
-    '<div class="sub">$' + Number(v.tot).toFixed(2) +
+    '<div class="sub">$' + monto.toFixed(2) +
     ' • ' + (v.fecha || 'Fecha anterior') + ' ' + v.hr + '</div></div>' +
     '<button class="ic c-undo" onclick="devolver(' + v.id + ')">↩️ Devolver</button>' +
     '</div>';
   });
+
+  document.getElementById('t-lena').innerText = '$' + stats.lena.monto.toFixed(2);
+  document.getElementById('c-lena').innerText = stats.lena.cant + (stats.lena.cant === 1 ? ' vendido' : ' vendidos');
+
+  document.getElementById('t-carbon').innerText = '$' + stats.carbon.monto.toFixed(2);
+  document.getElementById('c-carbon').innerText = stats.carbon.cant + (stats.carbon.cant === 1 ? ' vendido' : ' vendidos');
+
+  document.getElementById('t-pinata').innerText = '$' + stats.pinata.monto.toFixed(2);
+  document.getElementById('c-pinata').innerText = stats.pinata.cant + (stats.pinata.cant === 1 ? ' vendido' : ' vendidos');
+
+  document.getElementById('t-almorol').innerText = '$' + stats.almorol.monto.toFixed(2);
+  document.getElementById('c-almorol').innerText = stats.almorol.cant + (stats.almorol.cant === 1 ? ' vendido' : ' vendidos');
+
+  var clavesOtros = Object.keys(otros);
+  var boxOtros = document.getElementById('t-otros');
+  if(clavesOtros.length > 0){
+    var htmlOtros = '<div class="sub" style="margin-bottom:6px">Otros productos vendidos</div><div class="breakdown-grid" style="margin-bottom:0">';
+    clavesOtros.forEach(function(k){
+      htmlOtros += '<div class="stat-box">' +
+        '<div class="sub">📦 ' + escapeHTML(k) + '</div>' +
+        '<div class="stat-val">$' + otros[k].monto.toFixed(2) + '</div>' +
+        '<div class="sub">' + otros[k].cant + (otros[k].cant === 1 ? ' vendido' : ' vendidos') + '</div>' +
+      '</div>';
+    });
+    htmlOtros += '</div>';
+    boxOtros.innerHTML = htmlOtros;
+    boxOtros.classList.remove('hide');
+  } else {
+    boxOtros.innerHTML = '';
+    boxOtros.classList.add('hide');
+  }
 
   document.getElementById('l-ven').innerHTML =
   h || '<div class="empty">🧾 Todavía no hay ventas</div>';

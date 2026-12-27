@@ -19,13 +19,37 @@ body {
   padding-bottom: 100px;
 }
 
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+
 h1 {
-  text-align: center;
-  font-size: 23px;
-  margin: 8px 0 20px;
+  text-align: left;
+  font-size: 20px;
+  margin: 0;
   color: #ffe66d;
   text-shadow: 0 3px 10px #0008;
+  line-height: 1.15;
 }
+
+.calc-toggle {
+  border: 2px solid #ffe66d;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#ff9800,#ff5722);
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 9px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px #0005;
+}
+
+.calc-toggle:active { transform: scale(.96); }
 
 h3 { color: #ffdf75; }
 
@@ -254,17 +278,112 @@ input::placeholder { color: #c5b3df; }
   color: #d6c7eb;
 }
 
+/* CALCULADORA FLOTANTE INDEPENDIENTE */
+.calc-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #00000099;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.calc-modal {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(160deg,#3b2361,#21123a);
+  border: 2px solid #ffe66d;
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 12px 30px #000a;
+}
+
+.calc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.calc-close {
+  border: none;
+  border-radius: 10px;
+  background: #ed4561;
+  color: #fff;
+  font-weight: bold;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+.calc-expr {
+  background: #160c29;
+  border: 1px solid #75569d;
+  border-radius: 12px 12px 0 0;
+  padding: 8px 12px 2px;
+  text-align: right;
+  font-size: 12px;
+  color: #c5b3df;
+  min-height: 24px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-screen {
+  background: #160c29;
+  border: 1px solid #75569d;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 6px 12px 12px;
+  text-align: right;
+  font-size: 28px;
+  font-weight: bold;
+  color: #69f0ae;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.k-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 14px 6px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  background: #4e347a;
+  cursor: pointer;
+  box-shadow: 0 3px 6px #0004;
+}
+
+.k-btn:active { transform: scale(.95); }
+.k-op { background: #7b4bb7; color: #ffe66d; }
+.k-clr { background: #ed4561; }
+.k-eq { background: linear-gradient(135deg,#00c853,#64dd17); color: #173b19; }
+.k-span2 { grid-column: span 2; }
+
 @media(max-width:350px) {
   .tab {font-size:11px;padding:10px 2px;}
   .grid, .breakdown-grid {gap:7px;}
   .p-img {height:90px;}
+  h1 {font-size:17px;}
 }
 </style>
 </head>
 
 <body>
 
-<h1>🪨🧴 LUIS DONALDO 🪵🪅</h1>
+<div class="topbar">
+  <h1>🪨🧴 LUIS DONALDO 🪵🪅</h1>
+  <button class="calc-toggle" type="button" onclick="abrirCalc()">🧮 Calc</button>
+</div>
 
 <div class="tabs">
   <button class="tab active" onclick="ver('inv',this)">📦 Inventario</button>
@@ -374,6 +493,45 @@ input::placeholder { color: #c5b3df; }
 
   </div>
 
+</div>
+
+<!-- CALCULADORA FLOTANTE (NO AFECTA VENTAS NI TOTALES) -->
+<div id="calc-modal" class="calc-backdrop hide" onclick="cerrarCalcFondo(event)">
+  <div class="calc-modal">
+    <div class="calc-head">
+      <b style="color:#ffe66d">🧮 Calculadora rápida</b>
+      <button class="calc-close" type="button" onclick="cerrarCalc()">✕</button>
+    </div>
+
+    <div class="calc-expr" id="calc-expr"></div>
+    <div class="calc-screen" id="calc-screen">0</div>
+
+    <div class="calc-keys">
+      <button class="k-btn k-clr" type="button" onclick="calcLimpiar()">C</button>
+      <button class="k-btn k-op" type="button" onclick="calcBorrar()">⌫</button>
+      <button class="k-btn k-op" type="button" onclick="calcOp('/')">÷</button>
+      <button class="k-btn k-op" type="button" onclick="calcOp('*')">×</button>
+
+      <button class="k-btn" type="button" onclick="calcNum('7')">7</button>
+      <button class="k-btn" type="button" onclick="calcNum('8')">8</button>
+      <button class="k-btn" type="button" onclick="calcNum('9')">9</button>
+      <button class="k-btn k-op" type="button" onclick="calcOp('-')">−</button>
+
+      <button class="k-btn" type="button" onclick="calcNum('4')">4</button>
+      <button class="k-btn" type="button" onclick="calcNum('5')">5</button>
+      <button class="k-btn" type="button" onclick="calcNum('6')">6</button>
+      <button class="k-btn k-op" type="button" onclick="calcOp('+')">+</button>
+
+      <button class="k-btn" type="button" onclick="calcNum('1')">1</button>
+      <button class="k-btn" type="button" onclick="calcNum('2')">2</button>
+      <button class="k-btn" type="button" onclick="calcNum('3')">3</button>
+      <button class="k-btn k-eq" type="button" onclick="calcIgual()">=</button>
+
+      <button class="k-btn k-span2" type="button" onclick="calcNum('0')">0</button>
+      <button class="k-btn" type="button" onclick="calcNum('.')">.</button>
+      <button class="k-btn k-op" type="button" onclick="calcCambio()">Cambio</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -760,6 +918,93 @@ function renderTot(){
 
   document.getElementById('t-din').innerText =
   '$' + sum.toFixed(2) + ' MXN';
+}
+
+/* LÓGICA DE CALCULADORA INDEPENDIENTE */
+var calcActual = '0';
+var calcExpr = '';
+var calcListo = false;
+
+function calcPintar(){
+  document.getElementById('calc-screen').innerText = calcActual;
+  document.getElementById('calc-expr').innerText = calcExpr;
+}
+
+function abrirCalc(){
+  document.getElementById('calc-modal').classList.remove('hide');
+  calcPintar();
+}
+
+function cerrarCalc(){
+  document.getElementById('calc-modal').classList.add('hide');
+}
+
+function cerrarCalcFondo(e){
+  if(e.target && e.target.id === 'calc-modal') cerrarCalc();
+}
+
+function calcNum(d){
+  if(calcListo){
+    calcActual = (d === '.') ? '0.' : d;
+    calcExpr = '';
+    calcListo = false;
+    return calcPintar();
+  }
+  if(d === '.' && calcActual.indexOf('.') >= 0) return;
+  if(calcActual === '0' && d !== '.') calcActual = d;
+  else calcActual += d;
+  calcPintar();
+}
+
+function calcOp(op){
+  if(calcListo) calcListo = false;
+  if(/[+\-*/]$/.test(calcExpr)){
+    calcExpr = calcExpr.slice(0, -1) + op;
+  } else {
+    calcExpr += calcActual + op;
+  }
+  calcActual = '0';
+  calcPintar();
+}
+
+function calcBorrar(){
+  if(calcListo) return calcLimpiar();
+  calcActual = calcActual.length > 1 ? calcActual.slice(0, -1) : '0';
+  calcPintar();
+}
+
+function calcLimpiar(){
+  calcActual = '0';
+  calcExpr = '';
+  calcListo = false;
+  calcPintar();
+}
+
+function calcIgual(){
+  var expr = calcExpr + calcActual;
+  if(!expr || !/^[0-9+\-*/().\s]+$/.test(expr)) return;
+  try{
+    var res = Function('"use strict";return (' + expr + ')')();
+    if(!Number.isFinite(res)) return (calcActual = 'Error', calcPintar());
+    calcExpr = expr + ' =';
+    calcActual = String(Math.round(res * 100) / 100);
+    calcListo = true;
+    calcPintar();
+  } catch(e){
+    calcActual = 'Error';
+    calcPintar();
+  }
+}
+
+function calcCambio(){
+  var totalActual = vens.reduce(function(acc, v){ return acc + (Number(v.tot) || 0); }, 0);
+  var recibido = parseFloat(calcActual);
+  if(!Number.isFinite(recibido)) return;
+  var cambio = recibido - totalActual;
+  calcExpr = 'Recibido $' + recibido.toFixed(2) + ' − Total $' + totalActual.toFixed(2);
+  calcActual = (cambio >= 0 ? '+' : '') + '$' + cambio.toFixed(2);
+  calcListo = true;
+  calcPintar();
 }
 
 sync();
